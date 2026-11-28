@@ -64,7 +64,7 @@ try {
 $migratedFlag = '/tmp/.migrated';
 if (! file_exists($migratedFlag)) {
     try {
-        if (! Schema::hasTable('users')) {
+        if (! Schema::hasTable('users') || ! Schema::hasTable('ratings')) {
             Artisan::call('migrate', ['--force' => true]);
         }
         if (User::count() === 0) {
