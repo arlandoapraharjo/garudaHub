@@ -115,6 +115,16 @@
                 <div class="alert ok m-0">
                     Anda sudah mengajukan penawaran: <span class="text-mono">Rp {{ number_format($userBid->harga, 0, ',', '.') }}</span> ({{ $userBid->durasi }} hari).
                 </div>
+                @if(! $hasWinner && ! $userBid->is_winner)
+                    <div class="mt-3 flex-end gap-8">
+                        <a href="{{ route('bids.edit', [$project, $userBid]) }}" class="btn btn-sm btn-sec action-btn-sm">Ubah Penawaran</a>
+                        <form method="POST" action="{{ route('bids.destroy', [$project, $userBid]) }}" class="inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="sm danger action-btn-sm">Tarik Penawaran</button>
+                        </form>
+                    </div>
+                @endif
             @else
                 <form method="POST" action="{{ route('bids.store', $project) }}">
                     @csrf
