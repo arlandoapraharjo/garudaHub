@@ -63,14 +63,82 @@ class ProjectController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $this->validateProjectData($request);
+
+        $project = $request->user()->projects()->create($validated);
+
+        return redirect()->route('projects.show', $project)
+            ->with('success', 'Proyek berhasil dipasang.');
+    }
+
+    /**
+     * Show the form for editing the specified project.
+     */
+    public function edit(Request $request, Project $project): View
+    {
+        $this->authorizeOwner($request, $project);
+
+        return view('projects.edit', compact('project'));
+    }
+
+    /**
+     * Update the specified project in storage.
+     */
+    public function update(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeOwner($request, $project);
+
+        $validated = $this->validateProjectData($request, true);
+        $project->update($validated);
+
+        return redirect()->route('projects.show', $project)
+            ->with('success', 'Proyek berhasil diperbarui.');
+    }
+
+    /**
+     * Remove the specified project from storage.
+     */
+    public function destroy(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeOwner($request, $project);
+
+        $project->delete();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Proyek berhasil dihapus.');
+    }
+
+    /**
+     * Ensure the authenticated user owns the project.
+     */
+    private function authorizeOwner(Request $request, Project $project): void
+    {
+        if ($request->user()->id !== $project->client_id) {
+            abort(403, 'Anda tidak memiliki akses untuk mengelola proyek ini.');
+        }
+    }
+
+    /**
+     * Validate project input for create and update requests.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateProjectData(Request $request, bool $isUpdate = false): array
+    {
+        $rules = [
             'judul' => ['required', 'string', 'max:200'],
             'deskripsi' => ['required', 'string', 'max:5000'],
             'kategori' => ['required', 'string', 'max:50'],
             'budget_min' => ['required', 'numeric', 'min:0'],
             'budget_max' => ['required', 'numeric', 'gte:budget_min'],
-            'batas_lelang' => ['required', 'date', 'after_or_equal:today'],
-        ], [
+            'batas_lelang' => $isUpdate ? ['required', 'date'] : ['required', 'date', 'after_or_equal:today'],
+        ];
+
+        if ($isUpdate) {
+            $rules['status'] = ['required', 'in:terbuka,ditutup'];
+        }
+
+        return $request->validate($rules, [
             'judul.required' => 'Judul proyek wajib diisi.',
             'judul.max' => 'Judul maksimal 200 karakter.',
             'deskripsi.required' => 'Deskripsi proyek wajib diisi.',
@@ -78,12 +146,8 @@ class ProjectController extends Controller
             'budget_min.required' => 'Budget minimum wajib diisi.',
             'budget_max.gte' => 'Budget maksimum harus lebih besar atau sama dengan budget minimum.',
             'batas_lelang.after_or_equal' => 'Batas lelang harus tanggal hari ini atau masa depan.',
+            'status.in' => 'Status proyek tidak valid.',
         ]);
-
-        $project = $request->user()->projects()->create($validated);
-
-        return redirect()->route('projects.show', $project)
-            ->with('success', 'Proyek berhasil dipasang.');
     }
 
     /**

@@ -36,6 +36,17 @@
     <div class="pt-3 border-top text-base pre-line">
         {{ $project->deskripsi }}
     </div>
+
+    @if($isOwner)
+        <div class="pt-3 mt-3 border-top flex-end gap-8">
+            <a href="{{ route('projects.edit', $project) }}" class="btn btn-sm btn-sec action-btn-sm">Edit Proyek</a>
+            <form method="POST" action="{{ route('projects.destroy', $project) }}" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="sm danger action-btn-sm">Hapus Proyek</button>
+            </form>
+        </div>
+    @endif
 </div>
 
 {{-- Bids Table Panel --}}

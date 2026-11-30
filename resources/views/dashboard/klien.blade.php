@@ -52,9 +52,19 @@
                             </span>
                         </td>
                         <td class="text-right nowrap">
-                            <a class="btn btn-sm btn-primary action-btn-sm" href="{{ route('projects.show', $p) }}">
-                                Kelola & Pilih Pemenang
-                            </a>
+                            <div class="flex-end gap-6">
+                                <a class="btn btn-sm btn-primary action-btn-sm" href="{{ route('projects.show', $p) }}">
+                                    Kelola
+                                </a>
+                                <a class="btn btn-sm btn-sec action-btn-sm" href="{{ route('projects.edit', $p) }}">
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ route('projects.destroy', $p) }}" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="sm danger action-btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @endforeach
