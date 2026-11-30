@@ -68,6 +68,11 @@ class BidController extends Controller
             abort(404, 'Penawaran tidak ditemukan pada proyek ini.');
         }
 
+        // Pastikan pemenang hanya dipilih sekali
+        if ($project->bids()->where('is_winner', true)->exists()) {
+            return back()->with('error', 'Pemenang untuk proyek ini sudah dipilih.');
+        }
+
         if ($project->status !== 'terbuka') {
             return back()->with('error', 'Proyek ini sudah ditutup.');
         }

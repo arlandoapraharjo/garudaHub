@@ -74,9 +74,14 @@ class ProjectController extends Controller
     /**
      * Show the form for editing the specified project.
      */
-    public function edit(Request $request, Project $project): View
+    public function edit(Request $request, Project $project): View|RedirectResponse
     {
         $this->authorizeOwner($request, $project);
+
+        if ($project->winningBid() !== null) {
+            return redirect()->route('projects.show', $project)
+                ->with('error', 'Proyek yang sudah memiliki pemenang tidak dapat diubah.');
+        }
 
         return view('projects.edit', compact('project'));
     }
@@ -87,6 +92,11 @@ class ProjectController extends Controller
     public function update(Request $request, Project $project): RedirectResponse
     {
         $this->authorizeOwner($request, $project);
+
+        if ($project->winningBid() !== null) {
+            return redirect()->route('projects.show', $project)
+                ->with('error', 'Proyek yang sudah memiliki pemenang tidak dapat diubah.');
+        }
 
         $validated = $this->validateProjectData($request, true);
         $project->update($validated);
