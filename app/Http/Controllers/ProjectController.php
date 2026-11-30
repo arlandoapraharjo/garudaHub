@@ -106,11 +106,27 @@ class ProjectController extends Controller
     }
 
     /**
+     * Show confirmation page before deleting a project.
+     */
+    public function confirmDelete(Request $request, Project $project): View
+    {
+        $this->authorizeOwner($request, $project);
+
+        $project->loadCount(['bids', 'ratings']);
+
+        return view('projects.delete', compact('project'));
+    }
+
+    /**
      * Remove the specified project from storage.
      */
     public function destroy(Request $request, Project $project): RedirectResponse
     {
         $this->authorizeOwner($request, $project);
+
+        if ($project->winningBid() !== null) {
+            return back()->with('error', 'Proyek yang sudah memiliki pemenang tidak dapat dihapus.');
+        }
 
         $project->delete();
 
@@ -172,6 +188,7 @@ class ProjectController extends Controller
 
         $user = auth()->user();
         $isOwner = $user && $user->id === $project->client_id;
+        $hasWinner = $project->bids->contains('is_winner', true);
         $userBid = null;
         $userRating = null;
 
@@ -182,6 +199,6 @@ class ProjectController extends Controller
             $userRating = $project->ratings->firstWhere('user_id', $user->id);
         }
 
-        return view('projects.show', compact('project', 'bids', 'isOwner', 'userBid', 'userRating'));
+        return view('projects.show', compact('project', 'bids', 'isOwner', 'hasWinner', 'userBid', 'userRating'));
     }
 }

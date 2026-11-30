@@ -180,6 +180,44 @@ class ProjectCrudTest extends TestCase
         ]);
     }
 
+    public function test_delete_confirmation_page_requires_owner(): void
+    {
+        $owner = User::factory()->create(['role' => 'klien']);
+        $otherKlien = User::factory()->create(['role' => 'klien']);
+        $project = $this->createProject($owner);
+
+        $this->actingAs($otherKlien)
+            ->get(route('projects.confirm-delete', $project))
+            ->assertStatus(403);
+
+        $this->actingAs($owner)
+            ->get(route('projects.confirm-delete', $project))
+            ->assertStatus(200)
+            ->assertSee($project->judul);
+    }
+
+    public function test_owner_cannot_destroy_project_with_winner(): void
+    {
+        $owner = User::factory()->create(['role' => 'klien']);
+        $developer = User::factory()->create(['role' => 'developer']);
+        $project = $this->createProject($owner);
+
+        Bid::create([
+            'project_id' => $project->id,
+            'developer_id' => $developer->id,
+            'harga' => 2500000,
+            'durasi' => 10,
+            'proposal' => 'Proposal pemenang.',
+            'is_winner' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->delete(route('projects.destroy', $project))
+            ->assertSessionHas('error', 'Proyek yang sudah memiliki pemenang tidak dapat dihapus.');
+
+        $this->assertDatabaseHas('projects', ['id' => $project->id]);
+    }
+
     private function createProject(User $owner): Project
     {
         return Project::create([

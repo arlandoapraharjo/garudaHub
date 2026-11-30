@@ -37,14 +37,10 @@
         {{ $project->deskripsi }}
     </div>
 
-    @if($isOwner)
+    @if($isOwner && ! $hasWinner)
         <div class="pt-3 mt-3 border-top flex-end gap-8">
             <a href="{{ route('projects.edit', $project) }}" class="btn btn-sm btn-sec action-btn-sm">Edit Proyek</a>
-            <form method="POST" action="{{ route('projects.destroy', $project) }}" class="inline">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="sm danger action-btn-sm">Hapus Proyek</button>
-            </form>
+            <a href="{{ route('projects.confirm-delete', $project) }}" class="btn btn-sm btn-danger action-btn-sm">Hapus Proyek</a>
         </div>
     @endif
 </div>
