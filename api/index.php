@@ -64,10 +64,15 @@ try {
 $migratedFlag = '/tmp/.migrated';
 if (! file_exists($migratedFlag)) {
     try {
-        if (! Schema::hasTable('ratings')) {
+        if (! Schema::hasTable('users') || ! Schema::hasTable('ratings')) {
             Artisan::call('migrate:fresh', ['--force' => true, '--seed' => true]);
-        } elseif (User::count() === 0) {
-            Artisan::call('db:seed', ['--force' => true]);
+        } else {
+            // Apply any pending migrations from merged feature branches without wiping data
+            Artisan::call('migrate', ['--force' => true]);
+
+            if (User::count() === 0) {
+                Artisan::call('db:seed', ['--force' => true]);
+            }
         }
         file_put_contents($migratedFlag, '1');
     } catch (Throwable $e) {
