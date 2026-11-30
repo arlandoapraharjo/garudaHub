@@ -78,7 +78,7 @@ class Project extends Model
      */
     public function isOpen(): bool
     {
-        return $this->status === 'terbuka' && $this->batas_lelang->isFuture() || $this->batas_lelang->isToday();
+        return $this->status === 'terbuka' && ($this->batas_lelang->isFuture() || $this->batas_lelang->isToday());
     }
 
     /**
