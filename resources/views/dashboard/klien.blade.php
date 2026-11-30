@@ -59,11 +59,9 @@
                                 <a class="btn btn-sm btn-sec action-btn-sm" href="{{ route('projects.edit', $p) }}">
                                     Edit
                                 </a>
-                                <form method="POST" action="{{ route('projects.destroy', $p) }}" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="sm danger action-btn-sm">Hapus</button>
-                                </form>
+                                <a class="btn btn-sm btn-danger action-btn-sm" href="{{ route('projects.confirm-delete', $p) }}">
+                                    Hapus
+                                </a>
                             </div>
                         </td>
                     </tr>

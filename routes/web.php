@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
         Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
         Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::get('/projects/{project}/delete', [ProjectController::class, 'confirmDelete'])->name('projects.confirm-delete');
         Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
         Route::post('/projects/{project}/bids/{bid}/pick', [BidController::class, 'pickWinner'])->name('bids.pick');
     });
@@ -48,6 +49,9 @@ Route::middleware('auth')->group(function () {
     // Developer-only Routes
     Route::middleware('role:developer')->group(function () {
         Route::post('/projects/{project}/bids', [BidController::class, 'store'])->name('bids.store');
+        Route::get('/projects/{project}/bids/{bid}/edit', [BidController::class, 'edit'])->name('bids.edit');
+        Route::put('/projects/{project}/bids/{bid}', [BidController::class, 'update'])->name('bids.update');
+        Route::delete('/projects/{project}/bids/{bid}', [BidController::class, 'destroy'])->name('bids.destroy');
     });
 
     // Admin-only Routes
